@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>流亡黯道2 裝備估價站</title><link rel="stylesheet" href="./style.css"><meta name="description" content="流亡黯道2（POE2）裝備估價、技能推薦、流派與天賦樹。免費，不用註冊。製作人：文在">
-<meta property="og:title" content="流亡黯道2 裝備估價站"><meta property="og:description" content="貼上裝備就知道值不值錢。免費，不用註冊。製作人：文在"><meta property="og:type" content="website">
+<meta property="og:title" content="流亡黯道2 裝備估價站"><meta property="og:description" content="貼上裝備就知道值不值錢。免費，不用註冊。製作人：文在"><meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:image" content="./share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="流亡黯道2 裝備估價站：這件到底要不要留？"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171a'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23d9a441'/%3E%3C/svg%3E"><link rel="modulepreload" href="./engine.js"><link rel="modulepreload" href="./qa.js"><link rel="modulepreload" href="./tree.js"><link rel="modulepreload" href="./plan.js"></head>
 <body>
-<header><div class="brand"><h1>流亡黯道2 裝備估價站</h1><a class="maker" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b></span></a></div>
+<header><div class="brand"><h1>流亡黯道2 裝備估價站 <span class="beta">測試版</span></h1><a class="maker" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b></span></a><button data-report>回報錯誤</button></div>
 <div class="settings">
 <label>伺服器 <select id="region"><option value="intl">國際服</option><option value="tw">台服</option></select></label>
 <label>聯盟 <select id="league"></select></label>
 <!--本機--><label>1 顆神聖石（D）＝ 台幣 <input id="twd" type="number" min="0" step="0.1" inputmode="decimal"></label><!--/本機-->
 <button id="upAll">更新資料</button></div>
-<p id="rate" class="muted" aria-live="polite">讀取行情中…</p></header>
+<p id="rate" class="muted" aria-live="polite">讀取行情中…</p><p id="betaNote" class="muted">測試版內容可能有錯，賣貴重物品前請再到交易站核對。</p></header>
 <nav role="tablist" aria-label="功能"><button role="tab" id="tab-item" aria-controls="item" data-tab="item">查裝備</button><button role="tab" id="tab-skill" aria-controls="skill" data-tab="skill">選技能</button><button role="tab" id="tab-builds" aria-controls="builds" data-tab="builds">查流派</button><button role="tab" id="tab-tree" aria-controls="tree" data-tab="tree">天賦樹</button><button role="tab" id="tab-qa" aria-controls="qa" data-tab="qa">問問題</button><button role="tab" id="tab-market" aria-controls="market" data-tab="market">行情表</button><button role="tab" id="tab-trade" aria-controls="trade" data-tab="trade">交易與用語</button><button role="tab" id="tab-feed" aria-controls="feed" data-tab="feed">玩家討論</button><button role="tab" id="tab-update" aria-controls="update" data-tab="update">更新設定</button></nav>
 <main>
 <section id="item" role="tabpanel" aria-labelledby="tab-item"><div class="two"><div>
@@ -39,6 +39,10 @@
 <section id="trade" role="tabpanel" aria-labelledby="tab-trade" hidden><div id="tradeOut"></div></section>
 <section id="feed" role="tabpanel" aria-labelledby="tab-feed" hidden><h2>最新玩家討論</h2><p class="muted">列出原文標題與連結。看板混有一代文章，已先隱藏明顯是一代的；「未標明」的請點進去確認。</p><div class="row"><input id="fq" type="search" placeholder="篩選，例如：法杖、通貨" aria-label="篩選討論"><select id="fs" aria-label="來源"><option value="">全部來源</option><option>巴哈姆特</option><option>批踢踢</option><option>官方更新</option></select><select id="fg" aria-label="遊戲版本"><option value="hide">隱藏一代</option><option value="二代">只看二代</option><option value="">全部顯示</option></select><button id="fr" class="quiet">重新抓取</button><a href="https://www.reddit.com/r/pathofexile2/new/" target="_blank" rel="noreferrer">到 Reddit 看</a><a href="https://pathofexile2.com/tw/community" target="_blank" rel="noreferrer">到二代官方社群看</a></div><p id="fi" class="muted" aria-live="polite"></p><ul id="fl"></ul></section>
 </main>
-<footer><a class="maker big" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b><small>到 YouTube 頻道看影片</small></span></a>
+<dialog id="rp" aria-labelledby="rpt"><form method="dialog"><h2 id="rpt">回報錯誤</h2><p class="muted">寫下哪裡不對，再複製貼給製作人。這裡不會自動送出任何資料。</p>
+<label for="rpw">哪裡錯了？或希望怎麼改？</label><textarea id="rpw" rows="4" placeholder="例如：這把弓應該很值錢，但網站說不用留"></textarea>
+<label for="rpc">會一起附上你剛才查的內容，可以自己刪改</label><textarea id="rpc" rows="7"></textarea>
+<div class="row"><button type="button" id="rpGo" class="main">複製並開啟回報頁</button><button type="button" id="rpCopy">只複製</button><button class="quiet">關閉</button></div><p id="rpm" class="status" aria-live="polite"></p></form></dialog>
+<footer><a class="maker big" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b><small>到 YouTube 頻道看影片</small></span></a><button data-report>回報錯誤</button>
 <p>免費使用，不用註冊任何帳號。設定和天賦配置只存在你的瀏覽器裡。<br>這是玩家自製的非官方網站，與 Grinding Gear Games 無關；遊戲名稱與圖像屬於原公司。價格僅供參考。</p></footer>
 <script type="module" src="./app.js"></script></body></html>

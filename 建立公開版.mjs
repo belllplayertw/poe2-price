@@ -15,9 +15,10 @@ async function keep(name,make){
 }
 try{const t=await updateTree(ROOT,get,false);console.log('天賦樹',t.version)}catch(e){console.log('天賦樹沿用現有版本：',e.message)}
 for(const [a,b] of [['名稱對照','names'],['技能統計','builds'],['交易資訊','info'],['天賦樹','tree'],['天賦熱度','heat']]) await save(b+'.json',JSON.parse(await fs.readFile(`${ROOT}資料/${a}.json`,'utf8')));
+await save('info.json',{...JSON.parse(await fs.readFile(ROOT+'資料/交易資訊.json','utf8')),...JSON.parse(await fs.readFile(ROOT+'資料/網站設定.json','utf8'))});
 for(const f of ['app.js','engine.js','qa.js','tree.js','plan.js','ocr.js','style.css']) await fs.copyFile(`${ROOT}網頁/${f}`,OUT+f);
-await fs.copyFile(ROOT+'網頁/天賦圖示.webp',OUT+'tree.webp');
-await fs.writeFile(OUT+'index.html',(await fs.readFile(ROOT+'網頁/index.html','utf8')).replace('<html lang','<html data-public="1" lang').replace(/<!--本機-->[\s\S]*?<!--\/本機-->/g,''));
+await fs.copyFile(ROOT+'網頁/天賦圖示.webp',OUT+'tree.webp');await fs.copyFile(ROOT+'網頁/分享圖.png',OUT+'share.png');
+await fs.writeFile(OUT+'index.html',(await fs.readFile(ROOT+'網頁/index.html','utf8')).replace('<html lang','<html data-public="1" lang').replace(/<!--本機-->[\s\S]*?<!--\/本機-->/g,'').replace('content="./share.png"',`content="${SITE==='/'?'./':SITE}share.png"`));
 // 只提供本賽季、本賽季專家模式和標準聯盟
 const slug=l=>'prices-'+l.replace(/[^\w]/g,'_'),ok=[];
 const lg=await keep('leagues',async()=>{const a=await fetchLeagues();return {list:[...new Set([...a.slice(0,2),...a.filter(x=>x==='Standard')])]}});

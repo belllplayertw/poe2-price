@@ -284,6 +284,27 @@ $('#ui').onclick=async()=>{
   catch(e){$('#um').textContent='匯入失敗：'+(/JSON|Unexpected/.test(e.message)?'內容不完整，請重新複製整段。':e.message)}
 };
 
+// 回報錯誤：整理目前頁面的內容給使用者複製，不會自動傳送
+function reportText(){
+  const c=current(),t=s=>($(s)?.innerText||'').replace(/\s*\n\s*/g,'\n').trim(),cut=(s,n)=>s.length>n?s.slice(0,n)+'…（略）':s,o=x=>$(x).selectedOptions[0]?.textContent||'';
+  const L=[`頁面：${$(`[data-tab="${c}"]`).textContent}`,`聯盟：${o('#league')}（${o('#region')}）`];if(P) L.push(`行情時間：${when(P.time)}`);
+  if(c==='item'&&$('#itemText').value.trim()) L.push('查的內容：',cut($('#itemText').value.trim(),1200),'網站的結果：',cut(t('#itemOut'),500));
+  if(c==='skill'&&$('#skillText').value.trim()) L.push(`職業：${o('#cls')}`,'查的內容：',cut($('#skillText').value.trim(),600),'網站的結果：',cut(t('#skillOut'),400));
+  if(c==='builds') L.push(`職業：${o('#bc')}`);
+  if(c==='tree') L.push(`職業：${o('#tc')}`,`玩法：${mode==='guide'?o('#tv')+`，${$('#tln').textContent} 點`:'自己配'}`);
+  if(c==='qa'&&$('#ql article')) L.push('最近一題：',cut(t('#ql article'),500));
+  if(c==='market'&&$('#mq').value) L.push(`搜尋：${$('#mq').value}`);
+  return L.join('\n');
+}
+document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{$('#rpc').value=reportText();$('#rpm').textContent=info?.回報地點?`按「複製並開啟回報頁」會前往${info.回報地點}。`:'';$('#rp').showModal();$('#rpw').focus()});
+async function copyReport(){
+  const t=`【估價站回報】\n${$('#rpw').value.trim()||'（沒有填寫說明）'}\n\n${$('#rpc').value.trim()}`;
+  try{await navigator.clipboard.writeText(t);$('#rpm').textContent='已複製，貼給製作人就可以了。';return true}
+  catch{$('#rpc').value=t;$('#rpc').select();$('#rpm').textContent='瀏覽器不允許自動複製，已幫你選取全部內容，請按 Ctrl+C。';return false}
+}
+$('#rpCopy').onclick=copyReport;$('#rpGo').onclick=async()=>{if(await copyReport()&&/^https:/.test(info?.回報連結||'')) window.open(info.回報連結,'_blank','noopener')};
+$('#rp').onclick=e=>{if(e.target===$('#rp')) $('#rp').close()};
+
 let tabbing=false;
 if(PUBLIC) $('#tab-update').hidden=true;
 function tab(id,push=true){
@@ -303,7 +324,7 @@ $('nav').onkeydown=e=>{const L=[...document.querySelectorAll('[data-tab]')].filt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P&&Date.now()-P.time>30*6e4) loadPrices()});
 for(const [t,f] of [['itemText',showItem],['skillText',showSkill]]) $('#'+t).onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();f()}};
 document.querySelectorAll('input[type=file]').forEach(i=>i.onchange=()=>{readImages([...i.files],i.dataset.for);i.value=''});
-document.addEventListener('paste',e=>{const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/')),c=current();if(c!=='item'&&c!=='skill') return;
+document.addEventListener('paste',e=>{if($('#rp').open) return;const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/')),c=current();if(c!=='item'&&c!=='skill') return;
   if(f.length){e.preventDefault();readImages(f,c+'Text');return}
   // 貼文字：直接出結果。游標不在輸入框時，整個換成新貼的內容
   const go=c==='item'?showItem:showSkill,box=$('#'+c+'Text'),el=document.activeElement;
