@@ -27,4 +27,8 @@ if(!ok.length){console.error('沒有任何行情，停止發布，網站保留�
 await save('data/leagues.json',{...lg,list:ok});
 // 討論只放標題與連結，不轉載內文
 if(!await keep('feed',async()=>{const d=await fetchFeed();d.posts.forEach(p=>delete p.brief);return d})) await save('data/feed.json',{time:0,posts:[],failed:['討論來源']});
-console.log('公開版已產生');
+// 檔案網址加上內容編號：內容一改網址就變，看過舊版的人也會馬上拿到新版
+const {createHash}=await import('node:crypto'),CODE=['app.js','engine.js','qa.js','tree.js','plan.js','ocr.js'],PART=['style.css','tree.webp','names.json','builds.json','info.json','tree.json','heat.json',...CODE];
+const h=createHash('sha256');for(const f of PART) h.update(await fs.readFile(OUT+f));const ver=h.digest('hex').slice(0,10);
+for(const f of ['index.html',...CODE]){let t=await fs.readFile(OUT+f,'utf8');for(const x of PART) t=t.replaceAll(`'./${x}'`,`'./${x}?v=${ver}'`).replaceAll(`"./${x}"`,`"./${x}?v=${ver}"`);await fs.writeFile(OUT+f,t)}
+console.log('公開版已產生，版本',ver);
