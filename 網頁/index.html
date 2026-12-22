@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流亡黯道2 裝備估價站</title><link rel="stylesheet" href="./style.css"><meta name="description" content="流亡黯道2（POE2）裝備估價、技能推薦、流派與天賦樹。免費，不用註冊。製作人：文在">
+<meta property="og:title" content="流亡黯道2 裝備估價站"><meta property="og:description" content="貼上裝備就知道值不值錢。免費，不用註冊。製作人：文在"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171a'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23d9a441'/%3E%3C/svg%3E"><link rel="modulepreload" href="./engine.js"><link rel="modulepreload" href="./qa.js"><link rel="modulepreload" href="./tree.js"><link rel="modulepreload" href="./plan.js"></head>
+<body>
+<header><div class="brand"><h1>流亡黯道2 裝備估價站</h1><a class="maker" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b></span></a></div>
+<div class="settings">
+<label>伺服器 <select id="region"><option value="intl">國際服</option><option value="tw">台服</option></select></label>
+<label>聯盟 <select id="league"></select></label>
+<!--本機--><label>1 顆神聖石（D）＝ 台幣 <input id="twd" type="number" min="0" step="0.1" inputmode="decimal"></label><!--/本機-->
+<button id="upAll">更新資料</button></div>
+<p id="rate" class="muted" aria-live="polite">讀取行情中…</p></header>
+<nav role="tablist" aria-label="功能"><button role="tab" id="tab-item" aria-controls="item" data-tab="item">查裝備</button><button role="tab" id="tab-skill" aria-controls="skill" data-tab="skill">選技能</button><button role="tab" id="tab-builds" aria-controls="builds" data-tab="builds">查流派</button><button role="tab" id="tab-tree" aria-controls="tree" data-tab="tree">天賦樹</button><button role="tab" id="tab-qa" aria-controls="qa" data-tab="qa">問問題</button><button role="tab" id="tab-market" aria-controls="market" data-tab="market">行情表</button><button role="tab" id="tab-trade" aria-controls="trade" data-tab="trade">交易與用語</button><button role="tab" id="tab-feed" aria-controls="feed" data-tab="feed">玩家討論</button><button role="tab" id="tab-update" aria-controls="update" data-tab="update">更新設定</button></nav>
+<main>
+<section id="item" role="tabpanel" aria-labelledby="tab-item"><div class="two"><div>
+<h2>這件要不要留？</h2><p class="muted">在遊戲裡把滑鼠移到裝備上按 Ctrl+C，回到這頁按 Ctrl+V，就會直接出結果。也能貼截圖或輸入名稱，一次可以放好幾件。</p>
+<label for="itemText">裝備文字、名稱</label><textarea id="itemText" rows="13" placeholder="例如：不敗亡者"></textarea>
+<div class="row"><button id="itemGo" class="main">查價值</button><label class="file">選截圖<input type="file" multiple accept="image/png,image/jpeg" data-for="itemText"></label><button id="itemClear" class="quiet">清空</button></div><p class="status" aria-live="polite"></p></div>
+<div id="itemOut" class="out" aria-live="polite"><p class="empty">結果會顯示在這裡。判斷只看交易價值和首領紀念價值，不考慮你的職業。</p></div></div></section>
+<section id="skill" role="tabpanel" aria-labelledby="tab-skill" hidden><div class="two"><div>
+<h2>這幾個該點哪個？</h2><p class="muted">貼上技能或天賦的截圖，可以放好幾張；或一行輸入一個名稱。</p>
+<label for="cls">你的昇華職業</label><select id="cls"><option value="">還沒決定</option></select>
+<label for="mainSkill">目前主要技能（可不填）</label><input id="mainSkill" list="skillNames" autocomplete="off"><datalist id="skillNames"></datalist>
+<label for="skillText">可選項目</label><textarea id="skillText" rows="7" placeholder="冰霜射擊&#10;狙擊&#10;彈幕"></textarea>
+<div class="row"><button id="skillGo" class="main">給我建議</button><label class="file">選截圖<input type="file" multiple accept="image/png,image/jpeg" data-for="skillText"></label><button id="skillClear" class="quiet">清空</button></div><p class="status" aria-live="polite"></p></div>
+<div id="skillOut" class="out" aria-live="polite"><p class="empty">建議依據是高等玩家的實際使用率，會附理由和出處。</p></div></div></section>
+<section id="builds" role="tabpanel" aria-labelledby="tab-builds" hidden><h2>大家都選什麼？</h2><div class="row"><label for="bc">昇華職業</label><select id="bc"><option value="">全部職業排行</option></select></div><div id="bo"></div></section>
+<section id="tree" role="tabpanel" aria-labelledby="tab-tree" hidden><h2>天賦樹</h2>
+<div class="row"><label for="tc">職業</label><select id="tc"></select><span id="tvb"><label for="tv">玩法</label><select id="tv"></select></span><span class="seg"><button id="tmG" aria-pressed="true">大家怎麼點</button><button id="tmO" aria-pressed="false">自己配</button></span></div>
+<div class="row" id="tgr"><label for="tl">你目前有 <b id="tln"></b> 點天賦</label><input id="tl" type="range" min="1"><button id="tcopy">拿這套去改</button></div>
+<div class="row" id="tor" hidden><button id="thot">帶入熱門昇華</button><button id="tclear" class="quiet">清空</button><span id="tp"></span></div>
+<p id="tn" class="warn" aria-live="polite"></p>
+<div class="treebox"><div class="tcw"><canvas id="tcv" aria-label="天賦樹，可拖曳與縮放"></canvas><div class="tzoom"><button id="tin" aria-label="放大">＋</button><button id="tout" aria-label="縮小">－</button><button id="thome">看路線</button><button id="tasc">看昇華</button><button id="tall">全圖</button></div></div><aside><div id="tg"></div><div id="ti"></div><input id="tq" type="search" placeholder="搜尋天賦或效果" aria-label="搜尋天賦"><div id="tr"></div><details><summary id="tst">效果總計</summary><ul id="ts"></ul></details></aside></div><p class="muted" id="tsrc"></p></section>
+<section id="update" role="tabpanel" aria-labelledby="tab-update" hidden><h2>更新設定</h2><p>按一次就會抓最新的行情、玩家討論和天賦樹。不用 AI，不耗額度。</p><button id="upGo" class="main">全部更新</button><div class="scroll"><table><thead><tr><th>資料</th><th>目前版本</th><th>結果</th></tr></thead><tbody id="ub"></tbody></table></div>
+<h3>更新流派點法</h3><p>流派點法要從 poe.ninja 的頁面複製，每次更新一個流派。</p><ol class="steps"><li>第一次使用：把這個按鈕拖到瀏覽器的書籤列。<a id="bm" class="bm">複製天賦點法</a></li><li>選流派，打開它的頁面。<div class="row"><select id="uc" aria-label="要更新的職業"></select><select id="us" aria-label="要更新的玩法"></select><a id="uo" target="_blank" rel="noopener noreferrer">開啟 poe.ninja 頁面</a></div></li><li>等熱度圖出現，按書籤列的「複製天賦點法」。</li><li>回到這裡貼上。<textarea id="ut" rows="3" placeholder="在這裡貼上"></textarea><button id="ui">匯入</button></li></ol><p id="um" aria-live="polite"></p></section>
+<section id="qa" role="tabpanel" aria-labelledby="tab-qa" hidden><h2>想問什麼？</h2><p class="muted">用站內資料回答價格、用語、掉落、職業選擇、技能與天賦。這不是 AI，所以不耗額度；問法太複雜時會答不出來。</p><form id="qf" class="row"><input id="qi" autocomplete="off" placeholder="例如：銳眼都用什麼技能？" aria-label="你的問題"><button class="main">問</button></form><div id="qe" class="row"></div><div id="ql" aria-live="polite"></div></section>
+<section id="market" role="tabpanel" aria-labelledby="tab-market" hidden><h2>目前行情</h2><div class="row"><input id="mq" type="search" placeholder="搜尋中文或英文名稱" aria-label="搜尋行情"><select id="mt" aria-label="分類"><option value="unique">傳奇裝備</option><option value="Currency">通貨</option><option value="LineageSupportGems">族裔輔助寶石</option><option value="other">其他材料</option></select></div><div class="scroll"><table><thead><tr><th>名稱</th><th>分類</th><th class="num"><button data-sort="d">市價</button></th><!--本機--><th class="num cash">約台幣</th><!--/本機--><th class="num"><button data-sort="change">七日漲跌</button></th><th class="num"><button data-sort="n">掛單數</button></th></tr></thead><tbody id="mb"></tbody></table></div><p id="mn" class="muted"></p><button id="mm" hidden>再看 150 筆</button></section>
+<section id="trade" role="tabpanel" aria-labelledby="tab-trade" hidden><div id="tradeOut"></div></section>
+<section id="feed" role="tabpanel" aria-labelledby="tab-feed" hidden><h2>最新玩家討論</h2><p class="muted">列出原文標題與連結。看板混有一代文章，已先隱藏明顯是一代的；「未標明」的請點進去確認。</p><div class="row"><input id="fq" type="search" placeholder="篩選，例如：法杖、通貨" aria-label="篩選討論"><select id="fs" aria-label="來源"><option value="">全部來源</option><option>巴哈姆特</option><option>批踢踢</option><option>官方更新</option></select><select id="fg" aria-label="遊戲版本"><option value="hide">隱藏一代</option><option value="二代">只看二代</option><option value="">全部顯示</option></select><button id="fr" class="quiet">重新抓取</button><a href="https://www.reddit.com/r/pathofexile2/new/" target="_blank" rel="noreferrer">到 Reddit 看</a><a href="https://pathofexile2.com/tw/community" target="_blank" rel="noreferrer">到二代官方社群看</a></div><p id="fi" class="muted" aria-live="polite"></p><ul id="fl"></ul></section>
+</main>
+<footer><a class="maker big" href="https://www.youtube.com/@bellplayertw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="22" height="16" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f03"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>製作人：<b>文在</b><small>到 YouTube 頻道看影片</small></span></a>
+<p>免費使用，不用註冊任何帳號。設定和天賦配置只存在你的瀏覽器裡。<br>這是玩家自製的非官方網站，與 Grinding Gear Games 無關；遊戲名稱與圖像屬於原公司。價格僅供參考。</p></footer>
+<script type="module" src="./app.js"></script></body></html>

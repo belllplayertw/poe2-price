@@ -1,0 +1,366 @@
+{
+ "date": "2026-12-22",
+ "terms": [
+  [
+   "通貨",
+   "E／Ex",
+   "崇高石",
+   "Exalted Orb",
+   "為稀有裝備加一條詞綴。便宜物品的零錢單位，目前價值很小。"
+  ],
+  [
+   "通貨",
+   "D／Div／神",
+   "神聖石",
+   "Divine Orb",
+   "重擲詞綴數值。高價物品的主要單位；「15D」是 15 顆神聖石。"
+  ],
+  [
+   "通貨",
+   "C",
+   "混沌石",
+   "Chaos Orb",
+   "換掉一條詞綴。價值介於崇高石和神聖石之間。"
+  ],
+  [
+   "通貨",
+   "M／鏡子",
+   "卡蘭德的魔鏡",
+   "Mirror of Kalandra",
+   "複製一件裝備。頂級單位，只用在極少數完美裝備。"
+  ],
+  [
+   "通貨",
+   "Alch／點金",
+   "點金石",
+   "Orb of Alchemy",
+   "把普通裝備變成稀有裝備。"
+  ],
+  [
+   "通貨",
+   "Regal／富豪",
+   "富豪石",
+   "Regal Orb",
+   "把魔法裝備升成稀有裝備。"
+  ],
+  [
+   "通貨",
+   "Aug",
+   "增幅石",
+   "Orb of Augmentation",
+   "為魔法裝備補一條詞綴。"
+  ],
+  [
+   "通貨",
+   "Trans",
+   "蛻變石",
+   "Orb of Transmutation",
+   "把普通裝備變成魔法裝備。"
+  ],
+  [
+   "通貨",
+   "Annul／無效",
+   "無效石",
+   "Orb of Annulment",
+   "隨機移除一條詞綴。"
+  ],
+  [
+   "通貨",
+   "Vaal",
+   "瓦爾寶珠",
+   "Vaal Orb",
+   "使物品汙染，結果隨機，之後不能再改造。"
+  ],
+  [
+   "通貨",
+   "Chance／機會",
+   "機會石",
+   "Orb of Chance",
+   "把普通裝備賭成傳奇，失敗會毀掉裝備。"
+  ],
+  [
+   "通貨",
+   "GCP",
+   "寶石匠的稜鏡",
+   "Gemcutter's Prism",
+   "提升技能寶石品質。"
+  ],
+  [
+   "裝備",
+   "T1、T2…",
+   "詞綴階級",
+   "Tier",
+   "T1 指最高階詞綴，不是錢。"
+  ],
+  [
+   "裝備",
+   "ilvl",
+   "物品等級",
+   "Item Level",
+   "決定能出現哪些詞綴，和穿戴需求等級不同。"
+  ],
+  [
+   "裝備",
+   "pDPS",
+   "物理每秒傷害",
+   "Physical Damage Per Second",
+   "武器估價最常看的數字。"
+  ],
+  [
+   "裝備",
+   "ES",
+   "能量護盾",
+   "Energy Shield",
+   "在生命之前先承受傷害。"
+  ],
+  [
+   "裝備",
+   "EV／AR",
+   "閃避值／護甲",
+   "Evasion／Armour",
+   "另外兩種防禦類型。"
+  ],
+  [
+   "裝備",
+   "MS",
+   "移動速度",
+   "Movement Speed",
+   "鞋子最重要的詞綴。"
+  ],
+  [
+   "裝備",
+   "抗／Res",
+   "抗性",
+   "Resistance",
+   "火焰、冰冷、閃電合稱元素抗性，另有混沌抗性。"
+  ],
+  [
+   "裝備",
+   "MF",
+   "尋寶加成",
+   "Magic Find",
+   "通常指增加找到的物品稀有度。"
+  ],
+  [
+   "裝備",
+   "汙染",
+   "已汙染",
+   "Corrupted",
+   "不能再改造；好的汙染詞會加價，壞的會跌價。"
+  ],
+  [
+   "交易",
+   "b/o",
+   "直購價",
+   "Buyout",
+   "賣家開出的一口價。"
+  ],
+  [
+   "交易",
+   "PC",
+   "估價",
+   "Price Check",
+   "請別人幫忙看值多少。"
+  ],
+  [
+   "交易",
+   "WTS",
+   "出售",
+   "Want To Sell",
+   "我要賣。"
+  ],
+  [
+   "交易",
+   "WTB",
+   "收購",
+   "Want To Buy",
+   "我要買。"
+  ],
+  [
+   "交易",
+   "國際服／台服",
+   "國際伺服器／台灣伺服器",
+   "International／Taiwan Realm",
+   "貨幣不互通，價格也不同。"
+  ],
+  [
+   "交易",
+   "永久服／標準",
+   "標準聯盟",
+   "Standard League",
+   "和賽季聯盟的貨幣不同，價差可達數十倍，下單前要看清楚。"
+  ],
+  [
+   "流派",
+   "BD／Build",
+   "流派配裝",
+   "Build",
+   "技能、天賦和裝備的整套搭配。"
+  ],
+  [
+   "流派",
+   "POB",
+   "流派模擬器",
+   "Path of Building",
+   "玩家用來計算傷害與配裝的工具。"
+  ],
+  [
+   "流派",
+   "SC／HC",
+   "一般模式／專家模式",
+   "Softcore／Hardcore",
+   "專家模式角色死亡後會移到一般模式。"
+  ],
+  [
+   "流派",
+   "SSF",
+   "獨自尋寶模式",
+   "Solo Self-Found",
+   "不能和別人交易。"
+  ],
+  [
+   "流派",
+   "CI",
+   "異靈之體",
+   "Chaos Inoculation",
+   "生命固定為 1，改靠能量護盾的核心天賦。"
+  ],
+  [
+   "流派",
+   "MOM",
+   "心靈昇華",
+   "Mind Over Matter",
+   "用魔力分擔傷害的核心天賦。"
+  ]
+ ],
+ "markets": [
+  [
+   "官方交易站（國際服，POE2）",
+   "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast",
+   "裝備查價與買賣的主要地方。上架要先把物品放進商人分頁並標價。"
+  ],
+  [
+   "官方交易站（台服，POE2）",
+   "https://pathofexile.tw/trade2/search/poe2/%E7%93%A6%E7%88%BE%E5%85%8B%E6%8B%89%E6%96%AF%E5%BE%81%E6%9C%8D%E8%80%85",
+   "台服專用，要先登入才看得到。登入後若跳回首頁，回這裡再點一次。"
+  ],
+  [
+   "通貨行情參考 poe.ninja（POE2）",
+   "https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency",
+   "只看價格，不能交易。通貨、符文、精髓請在遊戲內的通貨交易所兌換。"
+  ],
+  [
+   "巴哈姆特流亡黯道哈啦板",
+   "https://forum.gamer.com.tw/B.php?bsn=18966",
+   "中文估價與討論。"
+  ],
+  [
+   "Reddit r/pathofexile2",
+   "https://www.reddit.com/r/pathofexile2/",
+   "英文玩家討論。"
+  ]
+ ],
+ "bosses": [
+  {
+   "boss": "The Arbiter of Ash",
+   "how": "燃燒的巨石碑，用三種危機碎片開門",
+   "items": [
+    "Ab Aeterno",
+    "Morior Invictus",
+    "Prism of Belief",
+    "Sacred Flame",
+    "Sine Aequo",
+    "Solus Ipse"
+   ]
+  },
+  {
+   "boss": "Xesht, We That Are One",
+   "how": "裂痕的巔峰首領",
+   "items": [
+    "Beyond Reach",
+    "Choir of the Storm",
+    "Controlled Metamorphosis",
+    "Hand of Wisdom and Action",
+    "Skin of the Loyal",
+    "The Pandemonius",
+    "Xoph's Blood"
+   ]
+  },
+  {
+   "boss": "Vessel of Kulemak",
+   "how": "深淵的巔峰首領",
+   "items": [
+    "Undying Hate"
+   ]
+  },
+  {
+   "boss": "The King in the Mists",
+   "how": "祭祀的首領",
+   "items": [
+    "Beetlebite",
+    "From Nothing",
+    "Ingenuity",
+    "Pragmatism",
+    "The Burden of Shadows"
+   ]
+  },
+  {
+   "boss": "Olroth, Origin of the Fall",
+   "how": "探險的首領",
+   "items": [
+    "Heroic Tragedy",
+    "Keeper of the Arc",
+    "Olroth's Resolve",
+    "Olrovasara",
+    "Svalinn"
+   ]
+  },
+  {
+   "boss": "Kosis, The Revelation",
+   "how": "譫妄幻像的首領",
+   "items": [
+    "Assailum",
+    "Collapsing Horizon",
+    "Megalomaniac",
+    "Melting Maelstrom",
+    "Perfidy"
+   ]
+  },
+  {
+   "boss": "The Trialmaster",
+   "how": "混沌試煉的最終首領",
+   "items": [
+    "Glimpse of Chaos",
+    "Hateforge",
+    "Mahuxotl's Machination",
+    "The Adorned",
+    "Zerphi's Genesis"
+   ]
+  },
+  {
+   "boss": "Zarokh, the Temporal",
+   "how": "賽克瑪試煉的最終首領",
+   "items": [
+    "Against the Darkness",
+    "Eshtera's Path",
+    "Safrin's Resolve",
+    "Sandstorm Visage",
+    "Temporalis",
+    "Zaida's Longevity"
+   ]
+  },
+  {
+   "boss": "Atziri",
+   "how": "阿茲里神殿的首領",
+   "items": [
+    "Atziri's Contempt",
+    "Atziri's Rule",
+    "Atziri's Splendour",
+    "Atziri's Step",
+    "Drillneck",
+    "Flesh Crucible"
+   ]
+  }
+ ],
+ "bossSource": "https://exiledb.com/best/pinnacle-bosses"
+}
