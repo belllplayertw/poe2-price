@@ -17,16 +17,21 @@ const CLASS=[
   ['weapon.twosword',/^(雙手劍|Two.Hand(ed)? Swords?)$/i],['weapon.twoaxe',/^(雙手斧|Two.Hand(ed)? Axes?)$/i],['weapon.twomace',/^(雙手錘|Two.Hand(ed)? Maces?)$/i],
   ['jewel',/^(珠寶|Jewels?)$/i]];
 const TWO=/two|staff|bow/;
+// 網站沒有評分規則的種類：不能當成黃裝判斷，否則會誤說不值錢
+const OTHER=[['換界石',/換界石|^Waystones?/i],['碑牌',/碑牌|Tablets?$/i],['藥劑',/藥劑$|Flasks?$/i],['護符',/^護符$|Charms?$/i],['聖物',/聖物$|Relics?$/i],['技能寶石',/(技能|輔助|精魂)寶石$|(Skill|Support|Spirit) Gems?$/i],['探險日誌',/日誌$|Logbooks?$/i]];
 export function parseItem(text){
   const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!/^-+$/.test(s));
   const field=re=>{for(const l of lines){const m=l.replace(/\s+(?=[\u3400-\u9fff:：])/g,'').match(re)||l.match(re);if(m) return m[1].trim()}return ''};
   const rar=field(/^(?:稀有度|Rarity)\s*[:：]\s*(.+)$/i),cls=field(/^(?:物品種類|物品類別|Item Class)\s*[:：]\s*(.+)$/i);
   const rarity=/傳奇|unique/i.test(rar)?'unique':/稀有|rare/i.test(rar)?'rare':/魔法|magic/i.test(rar)?'magic':/普通|normal/i.test(rar)?'normal':'';
   const num=re=>{const v=field(re);return v?Number(v.replace(/,/g,'')):null};
-  const slot=CLASS.find(([,re])=>re.test(cls))?.[0]||'';
+  // 截圖常常沒有「物品種類」欄位，就找單獨一行的種類名稱，或用移動速度認出鞋子
+  const plain=l=>l.replace(/\s+(?=[\u3400-\u9fff])/g,''),slot=(cls?CLASS.find(([,re])=>re.test(cls)):lines.length>1&&CLASS.find(([,re])=>lines.slice(0,6).some(l=>re.test(plain(l)))))?.[0]||(!cls&&lines.some(l=>/^(增加)?\+?\d+%(增加)?移動速度$|^\d+%increasedMovementSpeed$/i.test(l.replace(/\s/g,'')))?'armour.boots':'');
+  const other=slot?'':OTHER.find(([,re])=>cls?re.test(cls):lines.slice(0,4).some(l=>!/\d+%/.test(l)&&re.test(plain(l).replace(/[（(].*$/,'').trim())))?.[0]||'';
   const aps=num(/^(?:每秒攻擊次數|攻擊速度|Attacks per Second)\s*[:：]\s*([\d.]+)/i),phys=field(/^(?:物理傷害|Physical Damage)\s*[:：]\s*([\d,]+\s*[-–—]\s*[\d,]+)/i);
   let pdps=null;if(aps&&phys){const [a,b]=phys.replace(/,/g,'').split(/[-–—]/).map(Number);pdps=Math.round((a+b)/2*aps)}
-  return {lines,rarity,cls,slot,ilvl:num(/^(?:物品等級|Item Level)\s*[:：]\s*(\d+)/i),corrupted:lines.some(l=>/^(已汙染|已污染|汙染|Corrupted)$/i.test(l.replace(/\s/g,''))),unidentified:lines.some(l=>/^(未鑑定|Unidentified)$/i.test(l.replace(/\s/g,''))),pdps};
+  let edps=null;if(aps){let t=0;for(const l of lines){const x=plain(l).match(/^(?:(?:火焰|冰冷|閃電|元素|混沌)傷害|(?:Fire|Cold|Lightning|Elemental|Chaos) Damage)\s*[:：](.+)$/i);if(x) for(const r of x[1].replace(/,(?=\d{3})/g,'').matchAll(/(\d+)\s*[-–—]\s*(\d+)/g)) t+=(+r[1]+ +r[2])/2}if(t) edps=Math.round(t*aps)}
+  return {lines,rarity,cls,slot,other,edps,ilvl:num(/^(?:物品等級|Item Level)\s*[:：]\s*(\d+)/i),corrupted:lines.some(l=>/^(已汙染|已污染|汙染|Corrupted)$/i.test(l.replace(/\s/g,''))),unidentified:lines.some(l=>/^(未鑑定|Unidentified)$/i.test(l.replace(/\s/g,''))),pdps};
 }
 // 用名稱找行情；回傳同名的所有版本
 export function findPriced(parsed,items){
@@ -93,10 +98,14 @@ export function scoreRare(p,index){
   }
   let score=mods.reduce((a,m)=>a+m.score,0);const notes=[];
   if(p.slot==='armour.boots'&&!mods.some(m=>/移動速度|Movement Speed/i.test(m.line))){score=Math.min(score*.4,2);notes.push('鞋子沒有移動速度，買家通常直接略過。')}
-  if(p.pdps){const [a,b]=TWO.test(p.slot)?[450,650]:[300,420];notes.push(`物理每秒傷害約 ${p.pdps}。`);if(p.pdps>=b) score+=3;else if(p.pdps>=a) score+=1.5}
+  const dps=(p.pdps||0)+(p.edps||0);
+  if(dps){const [a,b]=TWO.test(p.slot)?[450,650]:[300,420];notes.push(`每秒傷害約 ${dps}${p.edps?`（物理 ${p.pdps||0}、元素與混沌 ${p.edps}）`:'（物理）'}。`);if(dps>=b) score+=3;else if(dps>=a) score+=1.5}
   if(p.corrupted) notes.push('已汙染，不能再改造，價格通常打折。');
-  const good=mods.filter(m=>m.grade).length;
-  return {mods,score,good,notes,level:score>=4.5?'keep':score>=2.5?'check':'drop'};
+  const good=mods.filter(m=>m.grade).length;let level=score>=4.5?'keep':score>=2.5?'check':'drop';
+  // 高傷害武器就算詞綴少也有人買；珠寶的數值範圍不同，規則不適用，一律請玩家查價
+  if(level==='drop'&&dps>=(TWO.test(p.slot)?450:300)) level='check';
+  if(p.slot==='jewel'){level='check';for(const m of mods) if(!m.grade) m.grade=1;notes.push('珠寶看詞綴組合，網站還不會評分，請用相同詞綴到交易站查價。')}
+  return {mods,score,good:p.slot==='jewel'?mods.length:good,notes,level};
 }
 export const LEAGUE_TW={'Conquerors of Wraeclast':'瓦爾克拉斯征服者','HC Conquerors of Wraeclast':'專家模式 瓦爾克拉斯征服者','Standard':'標準模式','Hardcore':'專家模式'};
 export function tradeUrl({region,league,item,mods,slot}){

@@ -19,7 +19,7 @@ const ago=t=>{const n=Math.round((Date.now()-t)/6e4);return n<1?'剛剛':n<60?`$
 
 function showRate(){
   if(!P) return;const r=P.rates;
-  $('#rate').innerHTML=`1 顆神聖石（D）＝ ${Math.round(r.exalted)} 顆崇高石（E）＝ ${r.chaos.toFixed(1)} 顆混沌石（C）。更新：${ago(P.time)}，來源 ${link('https://poe.ninja/poe2/economy','poe.ninja')}${P.refreshing?'，正在背景更新':''}${PUBLIC&&Date.now()-P.time>3*36e5?'<span class="warn">（自動更新似乎停了，價格可能過時）</span>':''}${P.stale?'<span class="warn">（目前連不上，這是舊資料）</span>':''}${P.failed?.length?`<span class="warn">（${esc(P.failed.map(x=>TYPE[x]).join('、'))}沒抓到）</span>`:''}${region()==='tw'?'<br><span class="warn">行情來自國際服，台服請再到台服交易站核對。</span>':''}`;
+  $('#rate').innerHTML=`1 顆神聖石（D）＝ ${Math.round(r.exalted)} 顆崇高石（E）＝ ${r.chaos.toFixed(1)} 顆混沌石（C）。更新：${ago(P.time)}，來源 ${link('https://poe.ninja/poe2/economy','poe.ninja')}${P.refreshing?'，正在背景更新':''}${PUBLIC&&Date.now()-P.time>12*36e5?'<span class="warn">（超過 12 小時沒更新，價格可能過時）</span>':''}${P.stale?'<span class="warn">（目前連不上，這是舊資料）</span>':''}${P.failed?.length?`<span class="warn">（${esc(P.failed.map(x=>TYPE[x]).join('、'))}沒抓到）</span>`:''}${region()==='tw'?'<br><span class="warn">行情來自國際服，台服請再到台服交易站核對。</span>':''}`;
 }
 let priceJob=0,early=null; // early：開站時和其他資料同時先抓的行情
 // 先顯示手上的行情；如果已過期，背景抓新的，抓完自動換上
@@ -37,16 +37,28 @@ const three=(a,b,c)=>`<div class="price">${[['想快賣',a],['一般開價',b],[
 // 判斷一件裝備，回傳 {level,name,title,html}
 function judge(text){
   const out={},done=(level,name,title)=>({level,name,title,html:out.innerHTML});
-  const p=E.parseItem(text),hit=E.findPriced(p,P.items),first=p.lines.find(l=>!/[:：]/.test(l))||p.lines[0]||'';
+  const p=E.parseItem(text);let hit=E.findPriced(p,P.items);const first=p.lines.find(l=>!/[:：]/.test(l))||p.lines[0]||'';
+  // 沒讀到稀有度（多半是截圖），但有兩條以上看得懂的詞綴，就當黃裝評分
+  const guess=!p.rarity&&(!hit.length||hit.fuzzy)&&!p.other&&E.scoreRare(p,stats).mods.length>1;if(guess){p.rarity='rare';hit=[]}
+  if(!hit.length&&p.other&&p.rarity!=='unique'){
+    const gem=p.other==='技能寶石',t=gem?'技能寶石請到「選技能」查':`${p.other}網站還不會估價`;
+    out.innerHTML=`<p class="verdict">${t}</p><p>${gem?'「選技能」可以看多少玩家在用。等級、品質和插槽不同，價格差很多，要賣請先到交易站查。':'這不代表不值錢，請到官方交易站查類似的物品。'}</p><div class="links">${link(E.tradeUrl({region:region(),league:P.league}),'到官方交易站查價（POE2）')}</div>`;return done('none',first,t);
+  }
+  if(p.unidentified&&(p.rarity==='rare'||p.rarity==='magic')){out.innerHTML='<p class="verdict check">先鑑定再決定</p><p>還沒鑑定，看不到詞綴。用知識卷軸鑑定後再查一次。</p>';return done('check',first,'先鑑定再決定')}
+  if(hit.length&&hit.byBase&&!p.unidentified){
+    out.innerHTML=`<p class="verdict">這件傳奇查不到行情</p><p>可能太新或沒人掛單，也可能是名稱讀錯。沒有行情不代表不值錢，請先到交易站確認。</p><p>同底材的傳奇有：</p><ul>${hit.slice(0,8).map(x=>`<li>${esc(label(x))}：${m(x.d)}</li>`).join('')}</ul>`;return done('none',first,'這件傳奇查不到行情');
+  }
   if(hit.length&&hit.byBase){
     out.innerHTML=`<p class="verdict check">先鑑定再決定</p><p>這個底材可能是下面幾件傳奇：</p><ul>${hit.slice(0,8).map(x=>`<li>${esc(label(x))}：${m(x.d)}</li>`).join('')}</ul>`;return done('check',first,'先鑑定再決定');
   }
   if(hit.length){
-    const x=hit[0],[c,t]=E.verdict(x.d,P.rates),boss=x.kind==='unique'&&info.bosses.find(b=>b.items.some(i=>E.norm(i)===E.norm(x.name)));
+    const x=hit[0],[c,t0]=E.verdict(x.d,P.rates),t=x.type==='Currency'&&c==='keep'?'值錢，留著用或拿來交易':t0,boss=x.kind==='unique'&&info.bosses.find(b=>b.items.some(i=>E.norm(i)===E.norm(x.name)));
     const lo=Math.min(...hit.map(h=>h.d)),hi=Math.max(...hit.map(h=>h.d)),why=[];
     why.push(x.kind==='unique'?`目前約 ${x.n} 件掛單，市價 ${m(x.d)}。`:`市場兌換價約 ${m(x.d)}。`);
     if(hit.length>1) why.push(`同名有 ${hit.length} 種版本，市價從 ${m(lo)} 到 ${m(hi)}，上面用的是掛單最多的版本：${esc(x.baseZh||x.base)}。全部版本：${hit.map(i=>`${i.name!==x.name?esc(i.name)+'・':''}${esc(i.baseZh||i.base)}${i.corrupted?'（已汙染）':''} ${m(i.d)}`).join('、')}。`);
     if(x.change!=null&&Math.abs(x.change)>=15) why.push(`七天內${x.change>0?'上漲':'下跌'} ${Math.abs(x.change).toFixed(0)}%${x.change<0?'，想賣就早點賣':''}。`);
+    if(x.change>=100) why.push('短時間漲很多，價格可能很快回跌，賣之前再查一次。');
+    if(x.kind==='exchange'&&x.volume<5) why.push('成交很少，這個價格不穩。');
     if(x.kind==='unique'&&x.n<8) why.push('掛單很少，這個價格不穩，請到交易站確認。');
     if(x.kind==='unique') why.push('市價是一般數值的參考；詞綴接近上限可以開更高。');
     out.innerHTML=`<p class="verdict ${c}">${t}</p><p><b>${esc(label(x))}</b>${x.baseZh?`<br><span class="muted">${esc(x.baseZh)}・${TYPE[x.type]}</span>`:''}</p>${hit.fuzzy?'<p class="warn">名稱是相近比對，請確認是不是這一件。</p>':''}
@@ -57,17 +69,17 @@ function judge(text){
   if(p.rarity==='rare'||p.rarity==='magic'){
     const r=E.scoreRare(p,stats),T={keep:'先別丟，很可能值錢',check:'值得查一下價格',drop:'不用留'}[r.level];
     const sl=p.slot;
-    out.innerHTML=`<p class="verdict ${r.level}">${T}</p><p>${r.good?`有 ${r.good} 條買家常找的好詞綴。`:'沒有找到買家常找的高數值詞綴。'}${r.notes.map(esc).join('')}</p>
-    ${r.mods.length?`<ul>${r.mods.map(x=>`<li>${esc(x.line)}：<span class="${['drop','check','keep'][x.grade]}">${['普通','不錯','很高'][x.grade]}</span></li>`).join('')}</ul>`:'<p class="muted">沒有讀到可評分的詞綴。截圖容易漏字，用 Ctrl+C 貼上會更準。</p>'}
-    ${sl?'':'<p class="warn">沒讀到裝備種類，武器與鞋子的詞綴可能沒算到。</p>'}
+    out.innerHTML=`<p class="verdict ${r.level}">${T}</p><p>${p.slot==='jewel'?'':r.good?`有 ${r.good} 條買家常找的好詞綴。`:'沒有找到買家常找的高數值詞綴。'}${r.notes.map(esc).join('')}</p>
+    ${r.mods.length?`<ul>${r.mods.map(x=>`<li>${esc(x.line)}${p.slot==='jewel'?'':`：<span class="${['drop','check','keep'][x.grade]}">${['普通','不錯','很高'][x.grade]}</span>`}</li>`).join('')}</ul>`:'<p class="muted">沒有讀到可評分的詞綴。截圖容易漏字，用 Ctrl+C 貼上會更準。</p>'}
+    ${guess?'<p class="warn">沒讀到稀有度，先當成黃裝評分。如果是傳奇，請直接輸入名稱再查。</p>':''}${sl?'':'<p class="warn">沒讀到裝備種類，武器與鞋子的詞綴可能沒算到。</p>'}
     <p class="muted">黃裝每件都不同，沒有現成市價。以上是粗估門檻，售價要看類似裝備的實際標價。</p>
     ${r.level!=='drop'?`<div class="links">${link(E.tradeUrl({region:region(),league:P.league,mods:r.mods,slot:sl}),'用這些詞綴到官方交易站找類似裝備（POE2）')}</div>
     <h3>算建議售價</h3><label>把最便宜的 3～5 筆標價填進來，例如：20C, 1D, 1.2D<input class="seen"></label><div class="seenOut"></div>`:''}<h3>紀念價值</h3><p>黃裝和藍裝不是首領專屬掉落；除非是你自己有意義的第一件，否則不必留。</p>`;
     return done(r.level,first,T);
   }
   if(p.rarity==='normal'){out.innerHTML=`<p class="verdict ${p.ilvl>=82?'check':'drop'}">${p.ilvl>=82?'當製作底材查一下':'不用留'}</p><p>${p.ilvl>=82?`物品等級 ${p.ilvl}，能出最高階詞綴；熱門底材才有人買，請到交易站確認。`:'白裝只有高物品等級的熱門底材才賣得掉。'}</p>`;return done(p.ilvl>=82?'check':'drop',first,p.ilvl>=82?'當製作底材查一下':'不用留')}
-  out.innerHTML='<p class="verdict drop">找不到這件物品</p><p>請確認名稱，或在遊戲裡按 Ctrl+C 貼上完整文字。太新、沒人掛單的傳奇也可能還沒有行情。</p>';
-  return done('drop',first,'找不到這件物品');
+  out.innerHTML='<p class="verdict">找不到這件物品</p><p>請確認名稱，或在遊戲裡按 Ctrl+C 貼上完整文字。太新、沒人掛單的傳奇也可能還沒有行情。</p>';
+  return done('none',first,'找不到這件物品');
 }
 
 function showItem(){
@@ -80,7 +92,7 @@ function showItem(){
   const r=parts.map(judge);
   if(r.length===1){out.innerHTML=r[0].html;return}
   const n=k=>r.filter(x=>x.level===k).length;
-  out.innerHTML=`<p class="verdict">共 ${r.length} 件：${n('keep')} 件值得留</p><p class="muted">${n('check')} 件值得查價或有空再賣，${n('drop')} 件不用留或查不到。點開看細節。</p>${r.map((x,i)=>`<details ${i?'':'open'}><summary><span>${i+1}. ${esc(x.name)}</span><b class="${x.level}">${esc(x.title)}</b></summary>${x.html}</details>`).join('')}`;
+  out.innerHTML=`<p class="verdict">共 ${r.length} 件：${n('keep')} 件值得留</p><p class="muted">${n('check')} 件值得查價或有空再賣，${n('drop')} 件不用留${n('none')?`，${n('none')} 件網站無法判斷`:''}。點開看細節。</p>${r.map((x,i)=>`<details ${i?'':'open'}><summary><span>${i+1}. ${esc(x.name)}</span><b class="${x.level}">${esc(x.title)}</b></summary>${x.html}</details>`).join('')}`;
 }
 $('#itemOut').addEventListener('input',e=>{
   if(!e.target.classList.contains('seen')) return;
