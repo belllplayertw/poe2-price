@@ -1,8 +1,8 @@
 // 抓公開行情與討論；本機版和公開版共用。不使用任何 AI。
 import fs from 'node:fs/promises';
 const UA='poe2-local-tool/1.0';
-const NINJA='https://poe.ninja/poe2/api';
-const UNIQUE=['UniqueWeapons','UniqueArmours','UniqueAccessories','UniqueFlasks','UniqueJewels','UniqueCharms','UniqueSanctumRelics','UniqueTablets'];
+export const NINJA='https://poe.ninja/poe2/api';
+export const UNIQUE=['UniqueWeapons','UniqueArmours','UniqueAccessories','UniqueFlasks','UniqueJewels','UniqueCharms','UniqueSanctumRelics','UniqueTablets'];
 const EXCHANGE=['Currency','Fragments','Abyss','UncutGems','LineageSupportGems','Essences','SoulCores','Idols','Runes','Ritual','Expedition','Delirium','Breach','Verisium'];
 const names=JSON.parse(await fs.readFile(new URL('./資料/名稱對照.json',import.meta.url),'utf8'));
 const norm=s=>s.toLowerCase().replaceAll('ö','o').replace(/[^a-z0-9]/g,'');

@@ -35,14 +35,30 @@ const talk=n=>`<div class="links">${link('https://www.reddit.com/r/pathofexile2/
 const three=(a,b,c)=>`<div class="price">${[['想快賣',a],['一般開價',b],['願意等',c]].map(([t,d])=>`<div><span>${t}</span><b>${m(d)}</b><span>${E.fullMoney(d,P.rates)}<br>${cash(d)}</span></div>`).join('')}</div>`;
 
 // 判斷一件裝備，回傳 {level,name,title,html}
+// 每條詞綴的數值範圍：畫出落點，並標明最高值
+let R=null;
+const rollRow=(o,like)=>{
+  const note=o.over?(o.cap?`單條最高 ${o.best}，這是兩條詞綴相加，合計最高 ${o.cap}`:'比一般上限高，可能來自精髓、汙染、品質或符文'):o.tiers>1&&!o.mess&&!o.max&&!o.top?`這一階 ${o.tier}，由高到低第 ${o.rank} 階，共 ${o.tiers} 階`:'',
+    tail=[o.implicit&&'底材固定詞綴',o.maybe&&'不一定會有',o.dese&&!o.max&&'最高階要靠褻瀆取得',note].filter(Boolean).join('。');
+  return `<li class="roll"><div><span>${esc(o.line||o.text)}</span>${like?'<small class="like">買家常找</small>':''}${o.state?`<b class="${o.level||'muted'}">${esc(o.state)}</b>`:''}</div>${o.line&&!o.fixed?`<div class="track ${o.level||''}" style="--p:${Math.round(o.pos*100)}%"></div><small class="span"><span>範圍 ${esc(o.range)}</span>${o.best?`<span>最高 ${esc(o.best)}</span>`:''}</small>`:''}${tail?`<small>${esc(tail)}</small>`:''}</li>`};
+function rareRolls(p,mods){
+  if(!R) return '';const L=E.rollRare(p,R);if(!L.length) return '';
+  const n=f=>L.filter(f).length,a=L.filter(o=>!o.implicit),max=n(o=>o.max&&!o.implicit),top=n(o=>o.top),need=Math.max(0,...a.map(o=>o.need||0));
+  return `<h3>數值有沒有到頂</h3><p><b>${a.length} 條詞綴：滿值 ${max} 條，頂級 ${top} 條${a.length&&max+top===a.length?'，全部是最高階':''}。</b>${p.ilvl&&p.ilvl<need?`<br><span class="muted">這件物品等級 ${p.ilvl}，部分詞綴的最高階需要物品等級 ${need}。</span>`:''}</p><ul class="rolls">${L.map(o=>rollRow(o,p.slot!=='jewel'&&mods?.some(m=>m.grade&&m.line===o.line))).join('')}</ul><p class="muted">滿值＝不能再高。頂級＝已經是最高階，但還沒骰滿。範圍是這個裝備種類的全部範圍，少數詞綴只出現在特定底材；沒列出的詞綴是目前查不到範圍。${R.date} 的遊戲資料。</p>`;
+}
+function uniqueRolls(p,x){
+  const u=R&&E.rollUnique(p,x,R);if(!u) return '';if(!u.list.length) return u.fixed?'<h3>數值有沒有到頂</h3><p>這件傳奇的數值都是固定的，每一件都一樣。</p>':'';
+  const got=u.list.some(o=>o.line);
+  return `<h3>${got?'數值有沒有到頂':'每條數值可以骰到多少'}</h3><p>${u.avg!=null?`<b>整體骰到 ${u.avg}%，${u.n} 條裡有 ${u.full} 條滿值。</b>`:got?'':'貼上完整的裝備文字，就能看你這件骰得好不好。'}</p><ul class="rolls">${u.list.map(o=>rollRow(o)).join('')}</ul><p class="muted">0% 是最低，100% 是滿值。${u.fixed?`另外 ${u.fixed} 條數值固定，沒有列出。`:''}${x.corrupted||p.corrupted?'汙染可能讓數值超出範圍。':''}${R.date} 的遊戲資料。</p>`;
+}
 function judge(text){
   const out={},done=(level,name,title)=>({level,name,title,html:out.innerHTML});
-  const p=E.parseItem(text);let hit=E.findPriced(p,P.items);const first=p.lines.find(l=>!/[:：]/.test(l))||p.lines[0]||'';
+  const p=E.parseItem(text);if(R) E.fillBase(p,R);let hit=E.findPriced(p,P.items);const first=p.lines.find(l=>!/[:：]/.test(l))||p.lines[0]||'';
   // 沒讀到稀有度（多半是截圖），但有兩條以上看得懂的詞綴，就當黃裝評分
   const guess=!p.rarity&&(!hit.length||hit.fuzzy)&&!p.other&&E.scoreRare(p,stats).mods.length>1;if(guess){p.rarity='rare';hit=[]}
   if(!hit.length&&p.other&&p.rarity!=='unique'){
     const gem=p.other==='技能寶石',t=gem?'技能寶石請到「選技能」查':`${p.other}網站還不會估價`;
-    out.innerHTML=`<p class="verdict">${t}</p><p>${gem?'「選技能」可以看多少玩家在用。等級、品質和插槽不同，價格差很多，要賣請先到交易站查。':'這不代表不值錢，請到官方交易站查類似的物品。'}</p><div class="links">${link(E.tradeUrl({region:region(),league:P.league}),'到官方交易站查價（POE2）')}</div>`;return done('none',first,t);
+    out.innerHTML=`<p class="verdict">${t}</p><p>${gem?'「選技能」可以看多少玩家在用。等級、品質和插槽不同，價格差很多，要賣請先到交易站查。':'這不代表不值錢，請到官方交易站查類似的物品。'}</p><div class="links">${link(E.tradeUrl({region:region(),league:P.league}),'到官方交易站查價（POE2）')}</div>${rareRolls(p)}`;return done('none',first,t);
   }
   if(p.unidentified&&(p.rarity==='rare'||p.rarity==='magic')){out.innerHTML='<p class="verdict check">先鑑定再決定</p><p>還沒鑑定，看不到詞綴。用知識卷軸鑑定後再查一次。</p>';return done('check',first,'先鑑定再決定')}
   if(hit.length&&hit.byBase&&!p.unidentified){
@@ -62,15 +78,15 @@ function judge(text){
     if(x.kind==='unique'&&x.n<8) why.push('掛單很少，這個價格不穩，請到交易站確認。');
     if(x.kind==='unique') why.push('市價是一般數值的參考；詞綴接近上限可以開更高。');
     out.innerHTML=`<p class="verdict ${c}">${t}</p><p><b>${esc(label(x))}</b>${x.baseZh?`<br><span class="muted">${esc(x.baseZh)}・${TYPE[x.type]}</span>`:''}</p>${hit.fuzzy?'<p class="warn">名稱是相近比對，請確認是不是這一件。</p>':''}
-    ${three(x.d*.9,x.d,x.d*1.1)}<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    ${three(x.d*.9,x.d,x.d*1.1)}<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${x.kind==='unique'?uniqueRolls(p,x):''}
     <h3>紀念價值</h3><p>${boss?`有。這是「${esc(boss.boss)}」（${esc(boss.how)}）的專屬掉落。${c==='drop'?'賣不了多少，第一次打到可以留一件。':'想賣就賣；想留念就要接受之後可能跌價。'}${link(info.bossSource,'出處')}`:x.kind==='unique'?'不在首領專屬掉落名單，沒有特別的紀念意義。':'材料類沒有紀念價值。'}</p>
     <div class="links">${link(x.kind==='unique'?E.tradeUrl({region:region(),league:P.league,item:x}):'https://poe.ninja/poe2/economy',x.kind==='unique'?'到官方交易站核對（POE2）':'到 poe.ninja 看行情（POE2）')}</div>${talk(x)}`;return done(c,label(x),t);
   }
   if(p.rarity==='rare'||p.rarity==='magic'){
-    const r=E.scoreRare(p,stats),T={keep:'先別丟，很可能值錢',check:'值得查一下價格',drop:'不用留'}[r.level];
+    const r=E.scoreRare(p,stats),rolls=rareRolls(p,r.mods),T={keep:'先別丟，很可能值錢',check:'值得查一下價格',drop:'不用留'}[r.level];
     const sl=p.slot;
     out.innerHTML=`<p class="verdict ${r.level}">${T}</p><p>${p.slot==='jewel'?'':r.good?`有 ${r.good} 條買家常找的好詞綴。`:'沒有找到買家常找的高數值詞綴。'}${r.notes.map(esc).join('')}</p>
-    ${r.mods.length?`<ul>${r.mods.map(x=>`<li>${esc(x.line)}${p.slot==='jewel'?'':`：<span class="${['drop','check','keep'][x.grade]}">${['普通','不錯','很高'][x.grade]}</span>`}</li>`).join('')}</ul>`:'<p class="muted">沒有讀到可評分的詞綴。截圖容易漏字，用 Ctrl+C 貼上會更準。</p>'}
+    ${rolls||(r.mods.length?`<ul>${r.mods.map(x=>`<li>${esc(x.line)}${p.slot==='jewel'?'':`：<span class="${['drop','check','keep'][x.grade]}">${['普通','不錯','很高'][x.grade]}</span>`}</li>`).join('')}</ul>`:'<p class="muted">沒有讀到可評分的詞綴。截圖容易漏字，用 Ctrl+C 貼上會更準。</p>')}
     ${guess?'<p class="warn">沒讀到稀有度，先當成黃裝評分。如果是傳奇，請直接輸入名稱再查。</p>':''}${sl?'':'<p class="warn">沒讀到裝備種類，武器與鞋子的詞綴可能沒算到。</p>'}
     <p class="muted">黃裝每件都不同，沒有現成市價。以上是粗估門檻，售價要看類似裝備的實際標價。</p>
     ${r.level!=='drop'?`<div class="links">${link(E.tradeUrl({region:region(),league:P.league,mods:r.mods,slot:sl}),'用這些詞綴到官方交易站找類似裝備（POE2）')}</div>
@@ -354,6 +370,8 @@ const useRegion=()=>{if(!CASH) return;$('#twd').value=store.get('twd_'+region(),
 $('#region').onchange=()=>{store.set('region',region());useRegion();redo()};if(CASH) $('#twd').oninput=()=>{store.set('twd_'+region(),$('#twd').value);if(P) redo()};
 try{
   const lp=api('/api/leagues');lp.then(l=>{const lg=l.list[0],p=api('/api/prices?league='+encodeURIComponent(lg));p.catch(()=>{});early={lg,p}}).catch(()=>{});
+  // 數值範圍檔比較大，先顯示網頁，載好再補上
+  api('./mods.json').then(d=>{R=E.buildRanges(d);if(P&&$('#itemText').value.trim()) showItem()}).catch(()=>{});
   let l;[names,builds,info,l]=await Promise.all([api('./names.json'),api('./builds.json'),api('./info.json'),lp.catch(()=>({list:['Conquerors of Wraeclast','Standard']}))]);
   for(const b of builds.builds) ZH[b.class]=b.zh;stats=E.buildStatIndex(names.stats);skills=E.skillIndex(names);
   $('#league').innerHTML=l.list.map(x=>`<option value="${esc(x)}">${esc(E.LEAGUE_TW[x]||x)}</option>`).join('');

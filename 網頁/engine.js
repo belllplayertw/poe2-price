@@ -10,13 +10,13 @@ export function sim(a,b){
 const CLASS=[
   ['accessory.ring',/^(戒指|Rings?)$/i],['accessory.amulet',/^(項鍊|護身符|Amulets?)$/i],['accessory.belt',/^(腰帶|Belts?)$/i],
   ['armour.chest',/^(胸甲|身體護甲|Body Armours?)$/i],['armour.helmet',/^(頭盔|頭部|Helmets?)$/i],['armour.gloves',/^(手套|Gloves)$/i],['armour.boots',/^(鞋子|靴子|Boots)$/i],
-  ['armour.focus',/^(法器|Foci|Focus)$/i],['armour.quiver',/^(箭袋|Quivers?)$/i],['armour.buckler',/^(輕盾|小圓盾|Bucklers?)$/i],['armour.shield',/^(盾牌?|Shields?)$/i],
+  ['armour.focus',/^(法器|Foci|Focus)$/i],['armour.quiver',/^(箭袋|Quivers?)$/i],['armour.buckler',/^(輕盾|小圓盾|Bucklers?)$/i],['armour.shield',/^(盾牌?|塔盾|圓盾|紋章盾|(Tower |Crest )?Shields?|Targes?)$/i],['weapon.talisman',/^(魔符|Talismans?)$/i],
   ['weapon.bow',/^(弓|Bows?)$/i],['weapon.crossbow',/^(十字弓|Crossbows?)$/i],['weapon.wand',/^(法杖|Wands?)$/i],['weapon.staff',/^(長杖|Staves|Staff)$/i],['weapon.warstaff',/^(細杖|Quarterstaves|Quarterstaff)$/i],['weapon.sceptre',/^(權杖|Sceptres?)$/i],
   ['weapon.spear',/^(長矛|Spears?)$/i],['weapon.dagger',/^(匕首|Daggers?)$/i],['weapon.claw',/^(爪|Claws?)$/i],['weapon.flail',/^(鏈錘|Flails?)$/i],
   ['weapon.onesword',/^(單手劍|One.Hand(ed)? Swords?)$/i],['weapon.oneaxe',/^(單手斧|One.Hand(ed)? Axes?)$/i],['weapon.onemace',/^(單手錘|One.Hand(ed)? Maces?)$/i],
   ['weapon.twosword',/^(雙手劍|Two.Hand(ed)? Swords?)$/i],['weapon.twoaxe',/^(雙手斧|Two.Hand(ed)? Axes?)$/i],['weapon.twomace',/^(雙手錘|Two.Hand(ed)? Maces?)$/i],
   ['jewel',/^(珠寶|Jewels?)$/i]];
-const TWO=/two|staff|bow/;
+const TWO=/two|staff|bow|talisman/;
 // 網站沒有評分規則的種類：不能當成黃裝判斷，否則會誤說不值錢
 const OTHER=[['換界石',/換界石|^Waystones?/i],['碑牌',/碑牌|Tablets?$/i],['藥劑',/藥劑$|Flasks?$/i],['護符',/^護符$|Charms?$/i],['聖物',/聖物$|Relics?$/i],['技能寶石',/(技能|輔助|精魂)寶石$|(Skill|Support|Spirit) Gems?$/i],['探險日誌',/日誌$|Logbooks?$/i]];
 export function parseItem(text){
@@ -106,6 +106,65 @@ export function scoreRare(p,index){
   if(level==='drop'&&dps>=(TWO.test(p.slot)?450:300)) level='check';
   if(p.slot==='jewel'){level='check';for(const m of mods) if(!m.grade) m.grade=1;notes.push('珠寶看詞綴組合，網站還不會評分，請用相同詞綴到交易站查價。')}
   return {mods,score,good:p.slot==='jewel'?mods.length:good,notes,level};
+}
+// ── 數值範圍：每條詞綴可以骰到多少 ──
+const tplR=s=>tpl(s).replace(/-(?=#)/g,''),sum=a=>a.reduce((x,y)=>x+y,0),lo=t=>t.filter((_,i)=>i%2===0),hi=t=>t.filter((_,i)=>i%2===1);
+const TAG=/\s*\((implicit|rune|crafted|fractured|desecrated|enchant|固定|符文|工藝|破裂|褻瀆|附魔)\)\s*$/i;
+export function buildRanges(D){
+  const slots={},bases=new Map();
+  for(const s in D.slots){const m=slots[s]=new Map();for(const x of D.slots[s]) for(const t of [x[0],x[1]]) if(!m.has(tplR(t))) m.set(tplR(t),x)}
+  for(const en in D.bases){const b=D.bases[en];for(const n of [en,b[0]]) if(!bases.has(key(n))) bases.set(key(n),{slot:b[1],imp:b[2]||[]})}
+  return {slots,bases,uniques:D.uniques,date:D.date};
+}
+// 用底材名稱補上裝備種類；藍裝的名稱會把底材包在裡面
+export function fillBase(p,R){
+  const ks=p.lines.slice(0,6).filter(l=>!/[:：]|\d+%/.test(l)).map(key);let b=ks.map(k=>R.bases.get(k)).find(Boolean);
+  if(!b&&(p.rarity==='magic'||p.other)){let n=0;for(const [k,v] of R.bases) if(k.length>=3&&k.length>n&&ks.some(l=>l.includes(k))){n=k.length;b=v}}
+  // 截圖常錯一兩個字，種類也沒讀到時，找最像的底材
+  if(!b&&!p.slot&&!p.other&&!p.rarity){let n=.74;for(const k of ks) if(k.length>=4) for(const [x,v] of R.bases){const y=x.length>=4?sim(k,x):0;if(y>n){n=y;b=v}}}
+  p.imp=b?.imp||[];p.rslot=(b?.slot==='jewelr'?'jewelr':p.slot)||b?.slot||{藥劑:'flask',護符:'charm',碑牌:'tablet'}[p.other]||'';
+  if(!p.slot&&/^(armour|weapon|accessory|jewel)/.test(p.rslot)) p.slot=p.rslot.replace('jewelr','jewel');return p;
+}
+const fill=(t,r)=>{let i=0;return t.replace(/#/g,()=>{const a=r[i++],b=r[i++];return a===b?a:`${a}～${b}`})};
+// 只寫數字：「10～159」「1～19 至 3～32」
+const nums=(t,r)=>{const u=/#%/.test(t)?'%':'',a=[];for(let i=0;i<r.length;i+=2) a.push(r[i]===r[i+1]?`${r[i]}${u}`:`${r[i]}～${r[i+1]}${u}`);return a.join(' 至 ')},top2=r=>hi(r).flatMap(a=>[a,a]);
+const numsOf=l=>(l.replace(TAG,'').replace(/\([^)]*\d[^)]*\)/g,'').match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+const place=(n,r)=>{const a=sum(lo(r)),b=sum(hi(r)),v=sum(n);return b>a?Math.max(0,Math.min(1,(v-a)/(b-a))):1};
+// 黃裝、藍裝：回傳每一行的階級、範圍與最高值
+export function rollRare(p,R){
+  const S=R.slots[p.rslot],out=[],tagged=p.lines.some(l=>TAG.test(l));let first=true;if(!S) return out;
+  for(const raw of p.lines){
+    const tag=raw.match(TAG)?.[1]||'',line=raw.replace(TAG,''),n=numsOf(raw);if(!n.length||/[:：]/.test(line)||/^[{]/.test(line)) continue;
+    if(/rune|enchant|符文|附魔/i.test(tag)) continue;const t=tplR(line),im=p.imp.find(x=>(tplR(x[0])===t||tplR(x[1])===t)&&x[2].length===n.length*2);
+    if(im&&(/implicit|固定/i.test(tag)||(!tagged&&first&&sum(n)>=sum(lo(im[2]))&&sum(n)<=sum(hi(im[2]))))){first=false;const r=im[2],v=place(n,r),fix=sum(lo(r))===sum(hi(r));out.push({line,implicit:true,pos:v,range:nums(im[0],r),fixed:fix,max:sum(n)>=sum(hi(r)),state:fix?'固定':sum(n)>=sum(hi(r))?'滿值':'',level:sum(n)>=sum(hi(r))&&!fix?'keep':''});continue}
+    if(/implicit|固定/i.test(tag)) continue;
+    const x=S.get(t);if(!x||x[2][0].length-2!==n.length*2) continue;first=false;
+    const T=x[2],top=T.at(-1),body=k=>k.slice(2),v=sum(n),all=body(T[0]).map((_,i)=>i%2?Math.max(...T.map(k=>k[i+2])):Math.min(...T.map(k=>k[i+2])));
+    const max=sum(hi(all)),mess=T.some((k,i)=>i&&sum(lo(body(k)))<=sum(hi(body(T[i-1])))&&k.length===4);
+    let i=T.length-1;while(i>0&&v<sum(lo(body(T[i])))) i--;
+    const rank=T.length-i,o={line,pos:place(n,all),range:nums(x[0],all),best:nums(x[0],top2(all)),tiers:T.length,rank,mess,tier:nums(x[0],body(T[i])),need:top[0],dese:!!top[1]};
+    if(v>max){o.over=true;o.cap=x[3]&&v<=sum(hi(x[3]))?nums(x[0],top2(x[3])):'';o.state=o.cap?'兩條相加':'超過上限';o.level='keep'}
+    else if(v===max){o.state='滿值';o.level='keep';o.max=true}
+    else if(T.length===1||mess){o.state=o.pos>=.8?'接近最高':'';o.level=o.pos>=.8?'check':''}
+    else if(rank===1){o.state='頂級';o.level='keep';o.top=true}
+    else{o.state=rank===2?'差一階到頂':`離頂級差 ${rank-1} 階`;o.level=rank===2?'check':''}
+    out.push(o);
+  }
+  return out;
+}
+// 傳奇：有貼詞綴就比對數值，只有名稱就列出每條的範圍
+export function rollUnique(p,item,R){
+  const U=R.uniques[norm(item.name)+'|'+norm(item.base||'')];if(!U) return null;
+  const got=p.lines.map(l=>({t:tplR(l.replace(TAG,'')),n:numsOf(l),line:l.replace(TAG,'')})),used=new Set(),out=[];let fixed=0;
+  for(const [z,e,r,f] of U){
+    if(!r.length) continue;if(sum(lo(r))===sum(hi(r))){fixed++;continue}
+    const i=got.findIndex((g,j)=>!used.has(j)&&g.n.length*2===r.length&&(g.t===tplR(z)||g.t===tplR(e))),o={text:fill(z,r),range:nums(z,r),best:nums(z,top2(r)),maybe:!!(f&2),implicit:!!(f&1)};
+    if(i>=0){used.add(i);const g=got[i],v=sum(g.n),bad=/減少|降低|失去|更少|reduced|\bless\b|\blose\b/i.test(z);o.line=g.line;o.pos=place(g.n,r);
+      if(bad) o.state='';else if(v>sum(hi(r))){o.state='超過上限';o.level='keep'}else if(v===sum(hi(r))){o.state='滿值';o.level='keep';o.max=true}else if(v<sum(lo(r))) o.state='低於範圍';else{o.state=`${Math.round(o.pos*100)}%`;o.level=o.pos>=.8?'keep':o.pos>=.5?'check':''}
+      if(!bad&&v>=sum(lo(r))) o.score=o.pos}
+    out.push(o);
+  }
+  const s=out.filter(o=>o.score!=null);return {list:out,fixed,avg:s.length?Math.round(sum(s.map(o=>o.score))/s.length*100):null,full:s.filter(o=>o.score>=1).length,n:s.length};
 }
 export const LEAGUE_TW={'Conquerors of Wraeclast':'瓦爾克拉斯征服者','HC Conquerors of Wraeclast':'專家模式 瓦爾克拉斯征服者','Standard':'標準模式','Hardcore':'專家模式'};
 export function tradeUrl({region,league,item,mods,slot}){

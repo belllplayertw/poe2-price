@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import {get,pool,fetchLeagues,fetchPrices,fetchFeed} from './資料來源.mjs';
 import {updateTree} from './天賦樹更新.mjs';
+import {updateMods} from './詞綴更新.mjs';
 import {fileURLToPath} from 'node:url';
 const ROOT=fileURLToPath(new URL('.',import.meta.url)),OUT=ROOT+'公開版/',SITE=(process.env.SITE_URL||'').replace(/\/?$/,'/');
 await fs.rm(OUT,{recursive:true,force:true});await fs.mkdir(OUT+'data',{recursive:true});
@@ -14,7 +15,8 @@ async function keep(name,make){
     try{const d={...await (await get(SITE+f)).json(),stale:true};await save(f,d);console.log('沿用上一版',name);return d}catch{return null}}
 }
 try{const t=await updateTree(ROOT,get,false);console.log('天賦樹',t.version)}catch(e){console.log('天賦樹沿用現有版本：',e.message)}
-for(const [a,b] of [['名稱對照','names'],['技能統計','builds'],['交易資訊','info'],['天賦樹','tree'],['天賦熱度','heat']]) await save(b+'.json',JSON.parse(await fs.readFile(`${ROOT}資料/${a}.json`,'utf8')));
+try{const t=await updateMods(ROOT,get,false,SITE==='/'?'':SITE);console.log('詞綴範圍',t.date)}catch(e){console.log('詞綴範圍沿用現有版本：',e.message)}
+for(const [a,b] of [['詞綴範圍','mods'],['名稱對照','names'],['技能統計','builds'],['交易資訊','info'],['天賦樹','tree'],['天賦熱度','heat']]) await save(b+'.json',JSON.parse(await fs.readFile(`${ROOT}資料/${a}.json`,'utf8')));
 await save('info.json',{...JSON.parse(await fs.readFile(ROOT+'資料/交易資訊.json','utf8')),...JSON.parse(await fs.readFile(ROOT+'資料/網站設定.json','utf8'))});
 for(const f of ['app.js','engine.js','qa.js','tree.js','plan.js','ocr.js','style.css']) await fs.copyFile(`${ROOT}網頁/${f}`,OUT+f);
 await fs.copyFile(ROOT+'網頁/天賦圖示.webp',OUT+'tree.webp');await fs.copyFile(ROOT+'網頁/分享圖.png',OUT+'share.png');
@@ -28,7 +30,7 @@ await save('data/leagues.json',{...lg,list:ok});
 // 討論只放標題與連結，不轉載內文
 if(!await keep('feed',async()=>{const d=await fetchFeed();d.posts.forEach(p=>delete p.brief);return d})) await save('data/feed.json',{time:0,posts:[],failed:['討論來源']});
 // 檔案網址加上內容編號：內容一改網址就變，看過舊版的人也會馬上拿到新版
-const {createHash}=await import('node:crypto'),CODE=['app.js','engine.js','qa.js','tree.js','plan.js','ocr.js'],PART=['style.css','tree.webp','names.json','builds.json','info.json','tree.json','heat.json',...CODE];
+const {createHash}=await import('node:crypto'),CODE=['app.js','engine.js','qa.js','tree.js','plan.js','ocr.js'],PART=['style.css','tree.webp','mods.json','names.json','builds.json','info.json','tree.json','heat.json',...CODE];
 const h=createHash('sha256');for(const f of PART) h.update(await fs.readFile(OUT+f));const ver=h.digest('hex').slice(0,10);
 for(const f of ['index.html',...CODE]){let t=await fs.readFile(OUT+f,'utf8');for(const x of PART) t=t.replaceAll(`'./${x}'`,`'./${x}?v=${ver}'`).replaceAll(`"./${x}"`,`"./${x}?v=${ver}"`);await fs.writeFile(OUT+f,t)}
 console.log('公開版已產生，版本',ver);
